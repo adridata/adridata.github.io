@@ -1,0 +1,154 @@
+/* Cómo funciona Agerox. Primero, la lista que se lee siempre; después, la mesa de recortes.
+   Azul: el modelo. Marrón: el código. Beis: lo que existe de verdad. */
+
+.agente { padding-top: clamp(64px, 9vw, 120px); }
+.lema { font-size: clamp(2.1rem, 5vw, 3.9rem); font-weight: 900; line-height: 1; letter-spacing: -.03em; text-wrap: balance; }
+.lema span { display: block; color: var(--azul-oscuro); }
+.lema span + span { margin-top: .12em; color: var(--marron); }
+.agente .nota { margin-top: 24px; font-size: 1rem; color: var(--marron-gris); }
+
+/* La lista: las piezas del modelo a la izquierda y las del código a la derecha */
+.recorrido { margin-top: 40px; }
+.recorrido li { width: min(100%, 700px); padding: 28px clamp(20px, 3vw, 40px); background: var(--tarjeta); clip-path: polygon(0 8px, 37% 0, 100% 10px, 99% 100%, 58% calc(100% - 8px), 1% 100%); }
+.recorrido li + li { margin-top: 12px; }
+.recorrido .modelo { background: var(--azul-bebe); }
+.recorrido .codigo { margin-left: auto; background: var(--marron); color: var(--beis); }
+.recorrido h4 { margin: 0; font-size: clamp(1.5rem, 2.6vw, 2.1rem); font-weight: 900; line-height: 1.08; letter-spacing: -.025em; text-wrap: balance; }
+.recorrido h4 + p { margin-top: 8px; }
+
+.mesa { display: none; }
+
+/* Con JavaScript: mesa, botones de paso y, debajo, el texto del paso actual */
+.con-mesa .mesa { display: block; position: relative; height: clamp(420px, 60svh, 600px); margin-top: 32px; overflow: hidden; container-type: size; font-size: clamp(1.25rem, 2.3vw, 1.9rem); }
+.con-mesa .recorrido { display: grid; margin-top: 20px; }
+.con-mesa .recorrido li { grid-area: 1 / 1; width: auto; margin: 0; padding: 0; background: none; color: inherit; clip-path: none; opacity: 0; transition: opacity .2s; }
+.con-mesa .recorrido li.actual { opacity: 1; }
+.con-mesa .recorrido li:not(.actual) { transition: none; } /* el paso que sale desaparece de golpe: nunca dos titulares a la vez */
+
+.pie-mesa { display: grid; grid-template-columns: 1fr auto; gap: 0 48px; align-items: start; }
+.mandos { order: 1; display: flex; gap: 8px 20px; align-items: center; margin-top: 20px; }
+.mandos button, .marcas button { border: 0; font: inherit; color: inherit; cursor: pointer; }
+.mandos button { min-width: 124px; min-height: 48px; padding: 12px 20px 10px; font-weight: 800; }
+.mandos [aria-disabled="true"] { opacity: .45; cursor: default; }
+.mandos .repetir { min-width: 0; padding-inline: 4px; background: none; font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+.mandos .repetir:hover { text-decoration-thickness: 4px; }
+
+.marcas { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 20px; }
+.marcas button { font-size: 1.0625rem; min-height: 52px; padding: 12px 6px 9px; background: var(--tarjeta); font-weight: 800; line-height: 1.2; clip-path: polygon(0 5px, 60% 0, 100% 4px, 98% 100%, 40% calc(100% - 4px), 1% 100%); transition: transform .2s cubic-bezier(.2, .8, .2, 1); }
+.marcas .modelo { background: var(--azul-bebe); }
+.marcas .codigo { background: var(--marron); color: var(--beis); }
+.marcas [aria-current] { transform: translateY(-10px); text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: .2em; }
+.marcas button:focus-visible { outline-offset: -5px; }
+
+/* Los dos papeles de fondo y sus nombres */
+.mesa > * { position: absolute; margin: 0; }
+.lado { inset: 0; }
+.del-modelo { background: var(--azul-bebe); clip-path: polygon(0 2%, 24% 0, 45% 1.5%, 42% 38%, 44.5% 63%, 41.5% 99%, 20% 98%, .4% 100%); }
+.del-codigo { background: var(--marron); clip-path: polygon(45.8% 1.5%, 72% 0, 100% 2.5%, 99.4% 98%, 70% 100%, 42.3% 99%, 45.3% 63%, 42.8% 38%); }
+.mesa svg { fill: var(--beis); overflow: visible; }
+.mesa .palabra { transition: opacity .3s; }
+.mesa .nombre-modelo { left: 3cqw; top: 6cqh; width: 37cqw; height: 18cqh; fill: var(--azul-oscuro); }
+.nombre-codigo { left: 48cqw; top: 4cqh; width: 49cqw; height: 21cqh; }
+/* El que no trabaja en este paso se apaga */
+.mesa:not([data-quien="modelo"]) .nombre-modelo, .mesa:not([data-quien="codigo"]) .nombre-codigo { opacity: .3; }
+
+/* Piezas. El sitio lo pone el CSS; agente.js solo las mueve */
+.util, .papel, .orden, .chapa-grande, .respuesta, .inventado, .sello, .bultos svg, .respuesta svg { opacity: 0; }
+.papel, .orden { padding: .42em .7em .3em; line-height: 1.15; font-weight: 700; white-space: nowrap; background: var(--beis); color: var(--tinta); clip-path: polygon(0 6%, 55% 0, 100% 8%, 98% 96%, 40% 100%, 1.5% 93%); }
+.util { left: 48.5cqw; top: 28cqh; font-weight: 800; line-height: 1; color: var(--azul-bebe); white-space: nowrap; }
+.frase { left: 3.5cqw; top: 35cqh; rotate: -1.5deg; }
+.r1 { left: 5cqw; top: 50cqh; rotate: 2deg; }
+.r2 { left: 23cqw; top: 53cqh; rotate: -3deg; }
+.r3 { left: 9cqw; top: 67cqh; rotate: -1deg; }
+.retal { display: grid; justify-items: center; }
+.retal > * { grid-area: 1 / 1; }
+.retal b { font-weight: 900; color: var(--azul-oscuro); }
+.orden { left: 4cqw; top: 82cqh; background: var(--tinta); color: var(--azul-bebe); font-weight: 800; rotate: -2deg; }
+
+.uso { left: 50cqw; top: 41cqh; rotate: -2deg; }
+.hoja-ficha { width: 9.5cqw; height: 27cqh; padding: 2.5cqh 1.4cqw; background: var(--beis-oscuro); }
+.hoja-ficha i { display: block; height: 1.6cqh; margin-bottom: 2.4cqh; background: var(--marron-gris); }
+.hoja-ficha i:first-child { width: 60%; height: 3.4cqh; }
+.mia { left: 77cqw; top: 58cqh; rotate: 3deg; font-weight: 900; }
+.f1 { left: 50cqw; top: 66cqh; rotate: 5deg; }
+.f2 { left: 66cqw; top: 67cqh; rotate: -4deg; }
+.f3 { left: 85cqw; top: 64cqh; rotate: 7deg; }
+
+/* Cinco columnas y tres filas; la última columna es donde quedan los encontrados */
+.bultos { left: 48cqw; top: 38cqh; width: 49cqw; height: 57cqh; display: grid; grid-template: repeat(3, 1fr) / repeat(5, 1fr); }
+.bultos svg { width: 78%; height: 84%; place-self: center; }
+.chapa-grande { left: 52cqw; top: 42cqh; width: 28cqw; height: 46cqh; }
+.sobra { transform-box: fill-box; transform-origin: center; }
+
+.respuesta { left: 4cqw; top: 36cqh; width: 29cqw; height: 59cqh; padding: 3cqh 2cqw; display: grid; grid-template-rows: 8cqh repeat(3, 15cqh); color: var(--azul-bebe); white-space: nowrap; background: var(--tinta); clip-path: polygon(0 2%, 48% 0, 100% 3%, 98.5% 60%, 100% 98%, 52% 100%, 1% 98%); }
+.respuesta p { display: grid; grid-template-columns: 1fr 9cqw; gap: 1.5cqw; align-items: center; }
+.respuesta i { height: 4cqh; background: var(--azul-bebe); transform-origin: 0 50%; }
+.respuesta p:nth-child(2) i { width: 82%; }
+.respuesta b { font-weight: 800; line-height: 1.5; }
+.respuesta svg { width: 9cqw; height: 13cqh; }
+/* Justo encima del tercer hueco de la respuesta */
+.mesa .inventado { left: 22cqw; top: 78cqh; width: 9cqw; height: 13cqh; fill: var(--azul-bebe); z-index: 2; }
+.sello { pointer-events: none; z-index: 1; }
+.no, .mesa .inventado { stroke: var(--tinta); stroke-width: 9; stroke-linejoin: round; paint-order: stroke; }
+.no { left: 47cqw; top: 36cqh; width: 51cqw; height: 60cqh; }
+.si { left: 80.5cqw; top: 42cqh; width: 17.5cqw; height: 46cqh; }
+.sello path { transform-box: fill-box; transform-origin: center; }
+
+/* Donde no caben los verbos, quedan los números; el lector de pantalla los sigue leyendo */
+@media (max-width: 1100px) {
+  .marcas button { font-size: 1.25rem; }
+  .marcas button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 700px) {
+  /* En el móvil, el modelo arriba y el código abajo: las piezas cruzan de arriba abajo */
+  .con-mesa .mesa { height: clamp(380px, 48svh, 440px); margin-top: 24px; font-size: clamp(1rem, 5vw, 1.25rem); }
+  .del-modelo { clip-path: polygon(0 1.5%, 40% 0, 99% 1%, 100% 43%, 62% 41.5%, 30% 43.5%, 1% 42%); }
+  .del-codigo { clip-path: polygon(1% 43%, 30% 44.5%, 62% 42.5%, 100% 44%, 99% 99%, 55% 100%, 0 98.5%); }
+  .mesa .nombre-modelo { left: 4cqw; top: 2.5cqh; width: 92cqw; height: 11.5cqh; }
+  .nombre-codigo { left: 4cqw; top: 45.5cqh; width: 92cqw; height: 13cqh; }
+  .util { left: 5cqw; top: 60.5cqh; }
+  .frase { left: 4cqw; top: 16cqh; }
+  .r1 { left: 4cqw; top: 25cqh; }
+  .r2 { left: 52cqw; top: 24.5cqh; }
+  .r3 { left: 8cqw; top: 33.5cqh; }
+  .orden { left: 52cqw; top: 33.5cqh; }
+  .o2 { left: 4cqw; }
+  .mia { left: 46cqw; top: 89cqh; }
+  .uso { left: 5cqw; top: 67cqh; }
+  .hoja-ficha { width: 21cqw; height: 16cqh; padding: 1.6cqh 3cqw; }
+  .hoja-ficha i { height: 1cqh; margin-bottom: 1.5cqh; }
+  .hoja-ficha i:first-child { height: 2cqh; }
+  .f1 { left: 6cqw; top: 80cqh; }
+  .f2 { left: 38cqw; top: 80.5cqh; }
+  .f3 { left: 72cqw; top: 79cqh; }
+  .bultos { left: 4cqw; top: 65.5cqh; width: 92cqw; height: 31.5cqh; }
+  .chapa-grande { left: 8cqw; top: 67cqh; width: 56cqw; height: 27cqh; }
+  .respuesta { left: 4cqw; top: 15.5cqh; width: 66cqw; height: 26cqh; padding: 1cqh 4cqw; grid-template-rows: 5.4cqh repeat(3, 6.2cqh); }
+  .respuesta p { grid-template-columns: 1fr 15cqw; gap: 4cqw; }
+  .respuesta i { height: 2cqh; }
+  .respuesta svg { width: 15cqw; height: 5.6cqh; }
+  .mesa .inventado { left: 51cqw; top: 34.6cqh; width: 15cqw; height: 5.6cqh; }
+  .no { left: 4cqw; top: 65cqh; width: 92cqw; height: 32cqh; }
+  .si { left: 72cqw; top: 69cqh; width: 25cqw; height: 21cqh; }
+
+  .marcas { gap: 6px; margin-top: 16px; }
+  .pie-mesa { grid-template-columns: 1fr; }
+  /* El texto va pegado al dibujo, para verlos a la vez; debajo, los botones */
+  .con-mesa .recorrido { order: 0; margin-top: 12px; }
+  .mandos { order: 1; margin-top: 12px; }
+}
+
+/* Dirección del repositorio en la ficha de Agerox: en pantalla ancha cabe entera en una línea */
+@media (min-width: 900px) {
+  .ficha .direccion a { font-size: clamp(1.25rem, 2.2vw, 1.9rem); white-space: nowrap; }
+  .ficha .direccion wbr { display: none; } /* con nowrap, Chrome aún parte por los <wbr>: se quitan */
+}
+/* Entre 900 y 1100 px sobra poco ancho: QR y huecos algo más pequeños para que la dirección quepa */
+@media (min-width: 900px) and (max-width: 1100px) {
+  .ficha { column-gap: 24px; }
+  .ficha .qr { width: 150px; }
+}
+
+/* Pausar/Seguir está sobre fondo beis: el foco y el hover de .boton (pensados para fondo marrón) no se verían */
+.mandos .boton:focus-visible { outline-color: var(--tinta); }
+.mandos .boton:hover { background: var(--tarjeta); }
